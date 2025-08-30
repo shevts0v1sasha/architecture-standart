@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Container>
+
+Person(client, "Клиент", "Пользователь банка")
+Person(operator, "Оператор коли центра", "Обрабатывает заявки")
+Person(backoffice, "Сотрудник бек офиса", "Обрабатывает заявки и подтверждает депозиты")
+
+System(site, "Сайт", "PHP + React")
+System(ib_back, "Интернет банк", "ASP.NET + SQL")
+System(callcenter, "Система кол центра", "Java Spring Boot + React, PostgreSQL")
+System(abs, "АБС", "Oracle + Delphi, PL-SQL")
+System(sms, "СМС шлюз", "Интеграция с оператором")
+
+Rel(client, site, "Подача заявки на депозит")
+Rel(client, ib_back, "Открытие депозита онлайн")
+Rel(operator, callcenter, "Работа с заявками")
+Rel(operator, abs, "")
+Rel(backoffice, abs, "Обработка заявок, управление ставками")
+Rel(site, callcenter, "Передача заявок")
+Rel(ib_back, abs, "Заявки и подтверждения")
+Rel(abs, sms, "СМС уведомления")
+
+@enduml

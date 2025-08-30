@@ -1,0 +1,35 @@
+@startuml
+!include <C4/C4_Container>
+Person(agent, "Сотрудник кол центра")
+
+System_Boundary(abs, "АБС") {
+  ContainerDb(oracle, "Oracle", "Oracle", "PL-SQL")
+}
+
+System_Boundary(pub, "Rates Publisher") {
+  Container(pub_job, "Rates Job", "Java", "Извлечение, нормализация, версионирование")
+  Container(pub_rest, "Сall Center Client", "HTTP Client", "Публикация во внутренний кол центр")
+  Container(pub_mail, "Mail Sender", "SMTP", "Шифрование, подпись и отправка")
+  ContainerDb(pub_log, "Publisher Logs", "ELK", "Журналы, статусы")
+}
+
+
+System_Boundary(cc, "Платформа кол центра") {
+  Container(cc_api, "Rates API", "Java Spring Boot", "Прием ставок")
+  ContainerDb(cc_db, "CC DB", "PostgreSQL", "Кеш ставок")
+  Container(cc_ui, "CC UI", "React", "UI: Ставки депозитов")
+}
+
+System_Ext(smtp, "SMTP", "Почтовый сервер", "TLS")
+System_Ext(pcc, "Партнерский кол центр", "Внешний импорт")
+
+Rel(pub_job, oracle, "Чтение ставок", "PL-SQL")
+Rel(pub_job, pub_rest, "Нормализованные ставки")
+Rel(pub_rest, cc_api, "REST, OAuth2")
+Rel(cc_api, cc_db, "Запись кеша ставок")
+Rel(agent, cc_ui, "Просмотр ставок", "HTTPS")
+Rel(pub_job, pub_mail, "CSV")
+Rel(pub_mail, smtp, "SMTP + TLS")
+Rel(smtp, pcc, "email с CSV")
+
+@enduml

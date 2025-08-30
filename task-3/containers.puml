@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Container>
+
+Person(customer, "Клиент")
+
+System_Boundary(ib_back,"Интернет банк (монолит ASP.NET MVC 4.5)"){
+  Container(ib_front,"UI (MVC Views)","ASP.NET","Экраны депозитов, статусы")
+  Container(ib_deposits,"Модуль открытия депозитов","ASP.NET","Логика заявки, обработки")
+  Container(ib_int,"Integration Client","C#","REST клиенты ABS, SMS")
+  ContainerDb(ib_db,"IB DB","MS SQL","Заявки, логи, аудит")
+  Container(ib_auth,"Auth","ASP.NET","Авторизация, 2FA")
+}
+
+
+System_Boundary(abs_contour,"АБС"){
+  Container(abs_api,"ABS Deposits","Java Spring Boot","REST API, ретраи, идемпотентность, outh2")
+  ContainerDb(oracle,"Oracle ABS","Oracle","заявки, депозиты")
+  Container(abs_evt,"Event Publisher","Java","Публикация статусов в брокер")
+}
+
+System_Ext(sms,"СМС шлюз","REST API","OTP, уведомления")
+
+Rel(customer, ib_front, "HTTPS")
+Rel(ib_front, ib_auth, "Авторизация")
+Rel(ib_front, ib_deposits, "Навигация, вызовы модулей")
+Rel(ib_deposits, ib_int, "Создание заявки")
+Rel(ib_int, abs_api, "REST, OAuth2")
+Rel_R(abs_api, oracle, "PL-SQL")
+Rel(abs_evt, ib_int, "События статусов", "AMQP, HTTP")
+Rel(ib_int, ib_db, "Запись кеша, логов")
+Rel(ib_int, sms, "REST SMS")
+
+@enduml

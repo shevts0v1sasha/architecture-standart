@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+
+Person(operatorCC, "Оператор кол центра", "Консультирует клиентов")
+System_Boundary(bank, "Банк Стандарт"){
+  System(abs, "АБС", "Oracle PL-SQL")
+  System(cc, "Платформа кол центра", "React + Java, PostgreSQL (микросервисы)")
+  System(pub, "Rates Publisher", "Сервис публикации, экспорта ставок")
+  System(smtp, "Корпоративный SMTP", "Отправка email с вложениями")
+}
+System_Ext(pcc, "Партнерский кол центр", "Внешняя система, импорт файла")
+Rel(pub, abs, "Чтение ставок", "PL-SQL")
+Rel(pub, cc, "Публикация актуальных ставок", "REST, OAuth2")
+Rel(cc, operatorCC, "UI Ставки депозитов", "HTTPS")
+Rel(pub, smtp, "Отправка писем", "SMTP, TLS")
+Rel(smtp, pcc, "Email с CSV", "ежедневно")
+@enduml
